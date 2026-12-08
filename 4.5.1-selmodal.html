@@ -7,16 +7,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
   <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.1/css/bootstrap.min.css"
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.1/dist/css/bootstrap.min.css"
     integrity="sha384-VCmXjywReHh4PwowAiWNagnWcLhlEJLA5buUprzK8rxFgeH0kww/aWY76TfkUoSX" crossorigin="anonymous">
 
   <!-- Font awesome -->
-  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.14.0/css/all.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.14.0/css/all.css"
+    integrity="sha384-2u5nxrarE67xPTypS69k1tpTaYbAYZFApdwSbK4AnaNcmMWDf+b0GgCHRQaPPP17" crossorigin="anonymous">
 
   <!-- selmodal -->
   <link rel="stylesheet" href="css/selmodal.css">
 
-  <title>Bootstrap 4.5.1 - selectbox</title>
+  <title>Bootstrap 4.5.1 - selmodal</title>
 </head>
 
 <body>
@@ -310,311 +311,15 @@
   <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
     integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
     crossorigin="anonymous"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.1/js/bootstrap.min.js"
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.1/dist/js/bootstrap.min.js"
     integrity="sha384-XEerZL0cuoUbHE4nZReLT7nx9gQrQreJekYhJD9WNWhH8nEW+0c5qq7aIo2Wl30J"
     crossorigin="anonymous"></script>
 
   <!-- selmodal -->
   <script src="js/Jquery.selmodal.js"></script>
+  <script src="js/auto-fill-date.js"></script>
 
-  <script>
-    const setNameAttributesForSelmodal = function () {
-      console.info('selmodal 用の name 属性を自動付与します。');
-      // selmodal 利用のための name 属性を設定します。
-      const foo = function (identifier) {
-        // すでに name 属性があればスキップします。既存の name を消す必要はありません。
-        if ($(identifier).prop('name')) {
-          return;
-        }
-        // NOTE: ミリ秒 + ランダム数値 です。
-        $(identifier).prop('name', 'selmodal-' + new Date().getTime().toString(16) + Math.floor(1000 * Math.random()).toString(16));
-      };
-      $('.auto-fill-year select').each(function () { foo(this); });
-      $('.auto-fill-month select').each(function () { foo(this); });
-      $('.auto-fill-date select').each(function () { foo(this); });
-      $('.auto-fill-hour select').each(function () { foo(this); });
-      $('.auto-fill-minute select').each(function () { foo(this); });
-    };
-
-    // 何かと使う Date オブジェクトを初期化しておきます。
-    const dateNow = new Date();
-
-    // ゼロ埋め2桁です。
-    const zeroPadding2 = function (obj) {
-      return obj.toString().padStart(2, '0');
-    };
-
-    const _initializeSelectbox = function (selectIdentifier, optionValues, optionTexts, defaultValue) {
-      console.info('Selectbox 初期化します。');
-      if (!defaultValue) {
-        defaultValue = '';
-      }
-      // 何度も呼び出される可能性を考慮し、 empty() します。
-      $(selectIdentifier).empty();
-      // 先頭の option は空欄にしています。
-      $(selectIdentifier).append($('<option>').html('').val(''));
-      for (let i = 0; i < optionValues.length; i++) {
-        $(selectIdentifier).append($('<option>').html(optionTexts[i]).val(optionValues[i]));
-      }
-      // NOTE: 下記2点の機能をセレクトボックスに与えるため、用意した data 属性です。
-      // - セレクトボックス未選択時、最初のクリックでは現在日時をセットしたい。
-      // - その後に未選択を選択することも可能にしたい。
-      // この data 属性なしでは、空欄を意図的に選択することができません。
-      $(selectIdentifier).data('is-clicked-after-loaded', true);
-      // defaultValue を select の value 値に設定します。
-      $(selectIdentifier).val(defaultValue);
-      // Selmodal 化します。
-      $(selectIdentifier).selModal();
-    };
-
-    const initializeAutoFillYear = function (defaultValue) {
-      console.info('AutoFillYear 初期化します。');
-      // NOTE: 年の候補は3年前～3年後にしてみます。
-      let threeYearsAgoYear = dateNow.getFullYear() - 4;
-      const optionValues = [...Array(7).keys()].map(i => ++threeYearsAgoYear);
-      _initializeSelectbox($('.auto-fill-year select'), optionValues, optionValues, defaultValue);
-    };
-
-    const initializeAutoFillMonth = function (defaultValue) {
-      console.info('AutoFillMonth 初期化します。');
-      const optionValues = [...Array(12).keys()].map(i => zeroPadding2(++i));
-      _initializeSelectbox('.auto-fill-month select', optionValues, optionValues, defaultValue);
-    };
-
-    const initializeAutoFillDate = function (defaultValue) {
-      console.info('AutoFillDate 初期化します。');
-      // NOTE: date については onclick 時に options を初期化します。年月によって変化するためです。
-      _initializeSelectbox('.auto-fill-date select', [], [], defaultValue);
-    };
-
-    const initializeAutoFillDateWithDayOfTheWeek = function (yyyy, mm, selectDate, defaultValue) {
-      console.info('AutoFillDate 曜日つきで初期化します。');
-      if (yyyy && mm) {
-        // OK. 曜日取得が可能なので続行します。
-      } else {
-        // 年月が選択されていないときは曜日を表示しようがありません。
-        return;
-      }
-      const optionValues = [];
-      const optionTextsWithDayOfTheWeek = [];
-      // NOTE: Date において month は 0 スタートです。
-      const dateOfSpecificYearMonth = new Date(Number(yyyy), Number(mm) - 1, 1);
-      for (let i = 1; i < 32; i++) {
-        const optionValue = zeroPadding2(i);
-        dateOfSpecificYearMonth.setDate(Number(optionValue));
-        // NOTE: 月を跨いだら終了します。 30, 31日のない月への対応です。 2020/02 が閏月です。(確認用メモ)
-        if (dateOfSpecificYearMonth.getMonth() + 1 !== Number(mm)) {
-          break;
-        }
-        optionValues.push(optionValue);
-        optionTextsWithDayOfTheWeek.push(`${optionValue} (${'日月火水木金土'[dateOfSpecificYearMonth.getDay()]})`);
-      }
-      _initializeSelectbox(selectDate, optionValues, optionTextsWithDayOfTheWeek, defaultValue);
-    };
-
-    const initializeAutoFillHour = function (defaultValue) {
-      console.info('AutoFillHour 初期化します。');
-      const optionValues = [...Array(24).keys()].map(i => zeroPadding2(i));
-      _initializeSelectbox('.auto-fill-hour select', optionValues, optionValues, defaultValue);
-    };
-
-    const initializeAutoFillMinute = function (defaultValue) {
-      console.info('AutoFillMinute 初期化します。');
-      const optionValues = [...Array(60).keys()].map(i => zeroPadding2(i));
-      _initializeSelectbox('.auto-fill-minute select', optionValues, optionValues, defaultValue);
-    };
-
-    const reflectHiddenInputToSelectboxesForAutoFillSelectboxes = function () {
-      console.info('input の状態を selectbox へ反映させます。');
-      const _getNeighborButton = function (identifier) {
-        return $(identifier).parent().find('button.selModalButton');
-      };
-      for (const p of $('.auto-fill-date-only')) {
-        const selectboxYear = $(p).find('.auto-fill-year select');
-        const selectboxMonth = $(p).find('.auto-fill-month select');
-        const selectboxDate = $(p).find('.auto-fill-date select');
-        const input = $(p).find('input');
-        // Disabled 状態を同期します。
-        $(_getNeighborButton(selectboxYear)).prop('disabled', $(input).prop('disabled'));
-        $(_getNeighborButton(selectboxMonth)).prop('disabled', $(input).prop('disabled'));
-        $(_getNeighborButton(selectboxDate)).prop('disabled', $(input).prop('disabled'));
-        if (!$(input).val()) {
-          continue;
-        }
-        // 値がある -> Selectbox でその値を select
-        const yyyy = $(input).val().slice(0, 4);
-        const mm = $(input).val().slice(5, 7);
-        const dd = $(input).val().slice(8);
-        selectboxYear.selModalSetValue(yyyy);
-        selectboxMonth.selModalSetValue(mm);
-        // ↑年月を選択したので、曜日が取得できます。ここでボタンが再生性されるため disabled をつけなおす必要があります。
-        initializeAutoFillDateWithDayOfTheWeek(yyyy, mm, selectboxDate, dd);
-        $(_getNeighborButton(selectboxDate)).prop('disabled', $(input).prop('disabled'));
-        // ↓以下も同様の処理です。
-      }
-      for (const p of $('.auto-fill-month-only')) {
-        const selectboxYear = $(p).find('.auto-fill-year select');
-        const selectboxMonth = $(p).find('.auto-fill-month select');
-        const input = $(p).find('input');
-        $(_getNeighborButton(selectboxYear)).prop('disabled', $(input).prop('disabled'));
-        $(_getNeighborButton(selectboxMonth)).prop('disabled', $(input).prop('disabled'));
-        if (!$(input).val()) {
-          continue;
-        }
-        selectboxYear.selModalSetValue($(input).val().slice(0, 4));
-        selectboxMonth.selModalSetValue($(input).val().slice(5));
-      }
-      for (const p of $('.auto-fill-time-only')) {
-        const selectboxHour = $(p).find('.auto-fill-hour select');
-        const selectboxMinute = $(p).find('.auto-fill-minute select');
-        const input = $(p).find('input');
-        $(_getNeighborButton(selectboxHour)).prop('disabled', $(input).prop('disabled'));
-        $(_getNeighborButton(selectboxMinute)).prop('disabled', $(input).prop('disabled'));
-        if (!$(input).val()) {
-          continue;
-        }
-        selectboxHour.selModalSetValue($(input).val().slice(0, 2));
-        selectboxMinute.selModalSetValue($(input).val().slice(3));
-      }
-    };
-
-    const registerOnClickEventsForAutoFillSelectboxes = function () {
-      console.info('onclick イベントを登録します。');
-      const _getNeighborSelect = function (identifier) {
-        return $(identifier).parent().find('select');
-      };
-      const _isFirstClick = function (clickedButton) {
-        const neighborSelect = _getNeighborSelect(clickedButton);
-        const ret = $(neighborSelect).data('is-clicked-after-loaded') && $(neighborSelect).val() === '';
-        $(clickedButton).data('is-clicked-after-loaded', false);
-        return ret;
-      };
-      $(document).on('click', '.auto-fill-year button.selModalButton', function () {
-        console.info('on click year');
-        if (_isFirstClick(this)) {
-          $(_getNeighborSelect(this)).selModalSetValue(dateNow.getFullYear().toString());
-          $(_getNeighborSelect(this)).change();
-        }
-      });
-      $(document).on('click', '.auto-fill-month button.selModalButton', function () {
-        console.info('on click month');
-        if (_isFirstClick(this)) {
-          $(_getNeighborSelect(this)).selModalSetValue(zeroPadding2(dateNow.getMonth() + 1));
-          $(_getNeighborSelect(this)).change();
-        }
-      });
-      $(document).on('click', '.auto-fill-date button.selModalButton', function () {
-        console.info('on click date');
-      });
-      $(document).on('click', '.auto-fill-hour button.selModalButton', function () {
-        console.info('on click hour');
-        if (_isFirstClick(this)) {
-          $(_getNeighborSelect(this)).selModalSetValue(zeroPadding2(dateNow.getHours()));
-          $(_getNeighborSelect(this)).change();
-        }
-      });
-      $(document).on('click', '.auto-fill-minute button.selModalButton', function () {
-        console.info('on click minute');
-        if (_isFirstClick(this)) {
-          $(_getNeighborSelect(this)).selModalSetValue(zeroPadding2(dateNow.getMinutes()));
-          $(_getNeighborSelect(this)).change();
-        }
-      });
-    };
-
-    const registerOnChangeEventsForAutoFillSelectboxes = function () {
-      console.info('onchange イベントを登録します。');
-      $(document).on('change', '.auto-fill-date-only select', function () {
-        console.info('on change date-only');
-        // 親 form-row です。この中に年月日が含まれます。
-        const p = $(this).closest('.auto-fill-date-only');
-        const selectYear = p.find('.auto-fill-year select');
-        const selectMonth = p.find('.auto-fill-month select');
-        const selectDate = p.find('.auto-fill-date select');
-        const input = p.find('input');
-        if ($(this).val()) {
-          // 各値です。
-          const yyyy = selectYear.val() || dateNow.getFullYear().toString();
-          const mm = selectMonth.val() || zeroPadding2(dateNow.getMonth() + 1);
-          const dd = selectDate.val() || zeroPadding2(dateNow.getDate());
-          selectYear.selModalSetValue(yyyy);
-          selectMonth.selModalSetValue(mm);
-          initializeAutoFillDateWithDayOfTheWeek(yyyy, mm, selectDate, dd);
-          // hidden input を埋めます。
-          input.val(`${yyyy}/${mm}/${dd}`).change();
-          return;
-        }
-        // 空値が選ばれたときは hidden input も空欄にしたいと判断します。
-        selectYear.selModalSetValue('');
-        selectMonth.selModalSetValue('');
-        selectDate.selModalSetValue('');
-        input.val('').change();
-      });
-      $(document).on('change', '.auto-fill-month-only select', function () {
-        console.info('on change month-only');
-        const p = $(this).closest('.auto-fill-month-only');
-        const selectYear = p.find('.auto-fill-year select');
-        const selectMonth = p.find('.auto-fill-month select');
-        const input = p.find('input');
-        if ($(this).val()) {
-          // 各値です。
-          const yyyy = selectYear.val() || dateNow.getFullYear().toString();
-          const mm = selectMonth.val() || zeroPadding2(dateNow.getMonth() + 1);
-          selectYear.selModalSetValue(yyyy);
-          selectMonth.selModalSetValue(mm);
-          // hidden input を埋めます。
-          input.val(`${yyyy}/${mm}`).change();
-          return;
-        }
-        // 空値が選ばれたときは hidden input も空欄にしたいと判断します。
-        selectYear.selModalSetValue('');
-        selectMonth.selModalSetValue('');
-        input.val('').change();
-      });
-      $(document).on('change', '.auto-fill-time-only select', function () {
-        console.info('on change time-only');
-        const p = $(this).closest('.auto-fill-time-only');
-        const selectHour = p.find('.auto-fill-hour select');
-        const selectMinute = p.find('.auto-fill-minute select');
-        const input = p.find('input');
-        if ($(this).val()) {
-          // 各値です。
-          const hh = selectHour.val() || zeroPadding2(dateNow.getHours());
-          const mm = selectMinute.val() || zeroPadding2(dateNow.getMinutes());
-          selectHour.selModalSetValue(hh);
-          selectMinute.selModalSetValue(mm);
-          // hidden input を埋めます。
-          input.val(`${hh}:${mm}`).change();
-          return;
-        }
-        // 空値が選ばれたときは hidden input も空欄にしたいと判断します。
-        selectHour.selModalSetValue('');
-        selectMinute.selModalSetValue('');
-        input.val('').change();
-      });
-    };
-
-    $(function () {
-      // selmodal 用の name 属性を自動付与します。
-      setNameAttributesForSelmodal();
-
-      // select.auto-fill-year, -month, -date, -hour, -minute を初期化します。
-      initializeAutoFillYear();
-      initializeAutoFillMonth();
-      initializeAutoFillDate();
-      initializeAutoFillHour();
-      initializeAutoFillMinute();
-
-      // input の状態を selectbox へ反映させます。
-      reflectHiddenInputToSelectboxesForAutoFillSelectboxes();
-
-      // select.auto-fill-year, -month, -date, -hour, -minute に onclick イベントを登録します。
-      registerOnClickEventsForAutoFillSelectboxes();
-
-      // select.auto-fill-year, -month, -date, -hour, -minute に onchange イベントを登録します。
-      registerOnChangeEventsForAutoFillSelectboxes();
-    });
-  </script>
+  <script src="js/selmodal-page.js"></script>
 </body>
 
 </html>
